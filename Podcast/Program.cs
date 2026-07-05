@@ -10,10 +10,11 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddScoped<UserRepository>();
-builder.Services.AddScoped<PodcastRepository>();
-builder.Services.AddScoped<EpisodeRepository>();
-builder.Services.AddScoped<ReproductionRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IPodcastRepository, PodcastRepository>();
+builder.Services.AddScoped<IEpisodeRepository, EpisodeRepository>();
+builder.Services.AddScoped<IReproductionRepository, ReproductionRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
 WebApplication app = builder.Build();
 

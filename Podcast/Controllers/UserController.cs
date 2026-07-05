@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Podcast.Models;
 using Podcast.Repositories;
 
@@ -10,9 +8,9 @@ namespace Podcast.Controllers
     [Route("api/[controller]")]
     public class UserController : ControllerBase
     {
-        private readonly UserRepository _repo;
+        private readonly IUserRepository _repo;
 
-        public UserController(UserRepository repo)
+        public UserController(IUserRepository repo)
         {
             this._repo = repo;
         }
@@ -42,7 +40,7 @@ namespace Podcast.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(UserC user)
         {
-            UserC? result = await this._repo.LoginAsync(user.User, user.Password);
+            UserC? result = await this._repo.LoginAsync(user);
             if (result == null) return this.Unauthorized();
             return this.Ok(result);
         }

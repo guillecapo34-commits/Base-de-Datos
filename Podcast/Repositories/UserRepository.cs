@@ -4,7 +4,7 @@ using Podcast.Models;
 
 namespace Podcast.Repositories
 {
-    public class UserRepository
+    public class UserRepository : IUserRepository
     {
         private readonly string _connectionString;
 
@@ -26,8 +26,8 @@ namespace Podcast.Repositories
         {
             using SqlConnection conn = new SqlConnection(this._connectionString);
             return await conn.QueryAsync<UserC>(
-                @"SELECT id_usuario AS IdUser, nombre AS Name, 
-                  usuario AS User, fecha_registro AS Register 
+                @"SELECT id_usuario AS IdUser, nombre AS Name,
+                  usuario AS User, fecha_registro AS Register
                   FROM USUARIO"
             );
         }
@@ -41,14 +41,14 @@ namespace Podcast.Repositories
                 new { Id = id }
             );
         }
-        public async Task<UserC?> LoginAsync(string usuario, string password)
+        public async Task<UserC?> LoginAsync(UserC user)
         {
             using SqlConnection conn = new SqlConnection(this._connectionString);
             return await conn.QueryFirstOrDefaultAsync<UserC>(
                 @"SELECT id_usuario AS IdUser, nombre AS Name,
                   usuario AS User, fecha_registro AS Register
                   FROM USUARIO WHERE usuario = @usuario AND contrasena = @password",
-                new { usuario, password }
+                new { usuario = user.User, password = user.Password }
             );
         }
     }

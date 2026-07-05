@@ -4,7 +4,7 @@ using Podcast.Models;
 
 namespace Podcast.Repositories
 {
-    public class EpisodeRepository
+    public class EpisodeRepository : IEpisodeRepository
     {
         private readonly string _connectionString;
 

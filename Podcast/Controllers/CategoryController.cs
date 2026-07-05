@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Dapper;
-using Microsoft.Data.SqlClient;
 using Podcast.Models;
+using Podcast.Repositories;
 
 namespace Podcast.Controllers
 {
@@ -9,33 +8,21 @@ namespace Podcast.Controllers
     [Route("api/[controller]")]
     public class CategoryController : ControllerBase
     {
-        private readonly string _connectionString;
-        public CategoryController(IConfiguration configuration)
+        private readonly ICategoryRepository _repo;
+        public CategoryController(ICategoryRepository repo)
         {
-            this._connectionString = configuration.GetConnectionString("DefaultConnection")!;
+            this._repo = repo;
         }
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            using SqlConnection conn = new SqlConnection(this._connectionString);
-            IEnumerable<Category> categories = await conn.QueryAsync<Category>(
-                @"SELECT id_categoria AS IdCategory,
-                  nombre AS Name,
-                  descripcion AS Description
-                  FROM CATEGORIA"
-            );
+            IEnumerable<Category> categories = await this._repo.GetAllAsync();
             return this.Ok(categories);
         }
         [HttpPost]
         public async Task<IActionResult> Insert(Category category)
         {
-            using SqlConnection conn = new SqlConnection(this._connectionString);
-            int id = await conn.ExecuteScalarAsync<int>(
-                @"INSERT INTO CATEGORIA (nombre, descripcion)
-                  VALUES (@nombre, @descripcion);
-                  SELECT SCOPE_IDENTITY();",
-                new { nombre = category.Name, descripcion = category.Description }
-            );
+            int id = await this._repo.InsertAsync(category);
             return this.Ok(new { id_category_new = id });
         }
     }

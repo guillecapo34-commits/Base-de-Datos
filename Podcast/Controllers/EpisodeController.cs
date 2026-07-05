@@ -8,8 +8,8 @@ namespace Podcast.Controllers
     [Route("api/[controller]")]
     public class EpisodeController : ControllerBase
     {
-        private readonly EpisodeRepository _repo;
-        public EpisodeController(EpisodeRepository repo)
+        private readonly IEpisodeRepository _repo;
+        public EpisodeController(IEpisodeRepository repo)
         {
             this._repo = repo;
         }
