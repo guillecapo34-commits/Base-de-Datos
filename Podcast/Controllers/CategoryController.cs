@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Dapper;
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 using Podcast.Models;
 
 namespace Podcast.Controllers
@@ -17,7 +17,7 @@ namespace Podcast.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            using SqlConnection conn = new SqlConnection(this._connectionString);
+            using SqliteConnection conn = new SqliteConnection(this._connectionString);
             IEnumerable<Category> categories = await conn.QueryAsync<Category>(
                 @"SELECT id_categoria AS IdCategory,
                   nombre AS Name,
@@ -29,11 +29,11 @@ namespace Podcast.Controllers
         [HttpPost]
         public async Task<IActionResult> Insert(Category category)
         {
-            using SqlConnection conn = new SqlConnection(this._connectionString);
+            using SqliteConnection conn = new SqliteConnection(this._connectionString);
             int id = await conn.ExecuteScalarAsync<int>(
                 @"INSERT INTO CATEGORIA (nombre, descripcion)
-                  VALUES (@nombre, @descripcion);
-                  SELECT SCOPE_IDENTITY();",
+                  VALUES (@nombre, @descripcion)
+                  RETURNING id_categoria;",
                 new { nombre = category.Name, descripcion = category.Description }
             );
             return this.Ok(new { id_category_new = id });

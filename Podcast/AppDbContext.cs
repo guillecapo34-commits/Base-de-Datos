@@ -61,6 +61,34 @@ namespace Podcast
             modelBuilder.Entity<Reproduction>().Property(r => r.IdUser).HasColumnName("id_usuario");
             modelBuilder.Entity<Reproduction>().Property(r => r.ReproductionTime).HasColumnName("fecha_reproduccion");
             modelBuilder.Entity<Reproduction>().Property(r => r.TimeHeard).HasColumnName("segundos_escuchados");
+
+            modelBuilder.Entity<UserC>().Property(u => u.Register).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            modelBuilder.Entity<PodcastModel>().Property(p => p.CreationTime).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            modelBuilder.Entity<Episode>().Property(e => e.PublishTime).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            modelBuilder.Entity<Reproduction>().Property(r => r.ReproductionTime).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            modelBuilder.Entity<UserC>().HasIndex(u => u.User).IsUnique();
+
+            modelBuilder.Entity<PodcastModel>()
+                .HasOne<UserC>()
+                .WithMany()
+                .HasForeignKey(p => p.IdUser)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Episode>()
+                .HasOne<PodcastModel>()
+                .WithMany()
+                .HasForeignKey(e => e.IdPodcast)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Reproduction>()
+                .HasOne<Episode>()
+                .WithMany()
+                .HasForeignKey(r => r.IdEpisode)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Reproduction>()
+                .HasOne<UserC>()
+                .WithMany()
+                .HasForeignKey(r => r.IdUser)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

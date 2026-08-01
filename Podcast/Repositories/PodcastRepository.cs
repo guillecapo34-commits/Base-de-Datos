@@ -1,5 +1,5 @@
 ﻿using Dapper;
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 using Podcast.Models;
 
 namespace Podcast.Repositories
@@ -15,23 +15,24 @@ namespace Podcast.Repositories
 
         public async Task<int> InsertAsync(PodcastModel podcast)
         {
-            using SqlConnection conn = new SqlConnection(this._connectionString);
+            using SqliteConnection conn = new SqliteConnection(this._connectionString);
             return await conn.ExecuteScalarAsync<int>(
-                "SP_INSERT_PODCAST",
+                @"INSERT INTO PODCAST (id_usuario, titulo, descripcion, imagen_portada)
+                  VALUES (@id_usuario, @titulo, @descripcion, @imagen_portada)
+                  RETURNING id_podcast;",
                 new
                 {
                     id_usuario = podcast.IdUser,
                     titulo = podcast.Title,
                     descripcion = podcast.Description,
                     imagen_portada = podcast.Portrait
-                },
-                commandType: System.Data.CommandType.StoredProcedure
+                }
             );
         }
 
         public async Task<IEnumerable<PodcastModel>> GetAllAsync()
         {
-            using SqlConnection conn = new SqlConnection(this._connectionString);
+            using SqliteConnection conn = new SqliteConnection(this._connectionString);
             return await conn.QueryAsync<PodcastModel>(
                 @"SELECT id_podcast AS IdPodcast, id_usuario AS IdUser,
                   titulo AS Title, descripcion AS Description,
@@ -42,7 +43,7 @@ namespace Podcast.Repositories
 
         public async Task<IEnumerable<PodcastModel>> GetByUserAsync(int idUser)
         {
-            using SqlConnection conn = new SqlConnection(this._connectionString);
+            using SqliteConnection conn = new SqliteConnection(this._connectionString);
             return await conn.QueryAsync<PodcastModel>(
                 @"SELECT id_podcast AS IdPodcast, id_usuario AS IdUser,
                   titulo AS Title, descripcion AS Description,

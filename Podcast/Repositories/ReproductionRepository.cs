@@ -1,5 +1,5 @@
 ﻿using Dapper;
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 using Podcast.Models;
 
 namespace Podcast.Repositories
@@ -14,21 +14,22 @@ namespace Podcast.Repositories
         }
         public async Task<int> InsertAsync(Reproduction reproduction)
         {
-            using SqlConnection conn = new SqlConnection(this._connectionString);
+            using SqliteConnection conn = new SqliteConnection(this._connectionString);
             return await conn.ExecuteScalarAsync<int>(
-                "SP_INSERT_REPRODUCCION",
+                @"INSERT INTO REPRODUCCION (id_episodio, id_usuario, segundos_escuchados)
+                  VALUES (@id_episodio, @id_usuario, @segundos_escuchados)
+                  RETURNING id_reproduccion;",
                 new
                 {
                     id_episodio = reproduction.IdEpisode,
                     id_usuario = reproduction.IdUser,
                     segundos_escuchados = reproduction.TimeHeard
-                },
-                commandType: System.Data.CommandType.StoredProcedure
+                }
             );
         }
         public async Task<IEnumerable<Reproduction>> GetByUserAsync(int idUser)
         {
-            using SqlConnection conn = new SqlConnection(this._connectionString);
+            using SqliteConnection conn = new SqliteConnection(this._connectionString);
             return await conn.QueryAsync<Reproduction>(
                 @"SELECT id_reproduccion AS IdReproduction, id_episodio AS IdEpisode,
                   id_usuario AS IdUser, fecha_reproduccion AS ReproductionTime,

@@ -1,5 +1,5 @@
 ﻿using Dapper;
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 using Podcast.Models;
 
 namespace Podcast.Repositories
@@ -14,17 +14,17 @@ namespace Podcast.Repositories
         }
         public async Task<int> InsertAsync(UserC user)
         {
-            using SqlConnection conn = new SqlConnection(this._connectionString);
+            using SqliteConnection conn = new SqliteConnection(this._connectionString);
             return await conn.ExecuteScalarAsync<int>(
                 @"INSERT INTO USUARIO (nombre, usuario, contrasena)
-                  VALUES (@nombre, @usuario, @contrasena);
-                  SELECT SCOPE_IDENTITY();",
+                  VALUES (@nombre, @usuario, @contrasena)
+                  RETURNING id_usuario;",
                 new { nombre = user.Name, usuario = user.User, contrasena = user.Password }
             );
         }
         public async Task<IEnumerable<UserC>> GetAllAsync()
         {
-            using SqlConnection conn = new SqlConnection(this._connectionString);
+            using SqliteConnection conn = new SqliteConnection(this._connectionString);
             return await conn.QueryAsync<UserC>(
                 @"SELECT id_usuario AS IdUser, nombre AS Name, 
                   usuario AS User, fecha_registro AS Register 
@@ -33,7 +33,7 @@ namespace Podcast.Repositories
         }
         public async Task<UserC?> GetByIdAsync(int id)
         {
-            using SqlConnection conn = new SqlConnection(this._connectionString);
+            using SqliteConnection conn = new SqliteConnection(this._connectionString);
             return await conn.QueryFirstOrDefaultAsync<UserC>(
                 @"SELECT id_usuario AS IdUser, nombre AS Name,
                   usuario AS User, fecha_registro AS Register
@@ -43,7 +43,7 @@ namespace Podcast.Repositories
         }
         public async Task<UserC?> LoginAsync(string usuario, string password)
         {
-            using SqlConnection conn = new SqlConnection(this._connectionString);
+            using SqliteConnection conn = new SqliteConnection(this._connectionString);
             return await conn.QueryFirstOrDefaultAsync<UserC>(
                 @"SELECT id_usuario AS IdUser, nombre AS Name,
                   usuario AS User, fecha_registro AS Register
